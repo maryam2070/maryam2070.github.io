@@ -1,0 +1,163 @@
+/* =============================================================
+   article.css — Crispy Android
+   Contains: styles exclusive to the Article page —
+             article header, body typography, hero image,
+             author row, and closing section.
+   Depends on: main.css, components.css
+   ============================================================= */
+
+
+/* ── ARTICLE LAYOUT WRAPPER ───────────────────────────────── */
+
+.article-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem;
+}
+
+
+/* ── ARTICLE HEADER ───────────────────────────────────────── */
+
+.article-header {
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 2.5rem;
+}
+
+.article-header-inner {
+  padding: 2.5rem 2rem 2rem;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.article-tag-row { margin-bottom: 1rem; }
+
+.article-title {
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+}
+
+.article-subtitle {
+  font-size: 18px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.article-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 1.5rem;
+}
+
+.article-author        { display: flex; align-items: center; gap: 10px; }
+.article-meta-tags     { display: flex; gap: 8px; }
+
+.article-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--purple-50);
+  color: var(--purple-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: background var(--transition), color var(--transition);
+}
+
+body.dark .article-avatar {
+  background: #1E1C3A;
+  color: #C5C1F5;
+}
+
+.article-author-name { font-size: 16px; font-weight: 500; color: var(--text-primary); }
+.article-author-date { font-size: 14px; color: var(--text-muted); font-family: var(--font-mono); }
+
+
+/* ── ARTICLE HERO IMAGE ───────────────────────────────────── */
+
+.article-hero-image {
+  margin: 0 0 2rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 0.5px solid var(--border-strong);
+}
+
+.article-hero-image-inner {
+  height: 200px;
+  background: var(--purple-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition);
+}
+
+
+/* ── ARTICLE BODY ─────────────────────────────────────────── */
+
+.article-body h2 {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 2.25rem 0 0.85rem;
+  letter-spacing: -0.3px;
+}
+
+.article-body p {
+  font-size: 17px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 1rem;
+}
+
+.article-body strong { color: var(--text-primary); font-weight: 500; }
+.article-body em     { font-style: italic; }
+
+.article-body code {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  background: var(--purple-50);
+  color: var(--purple-800);
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background var(--transition), color var(--transition);
+}
+
+
+/* ── ARTICLE CLOSING ──────────────────────────────────────── */
+
+.article-footer-divider {
+  height: 0.5px;
+  background: var(--border);
+  margin: 2.5rem 0 1.5rem;
+}
+
+.article-closing {
+  font-size: 17px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  font-style: italic;
+}
+
+
+/* ── RESPONSIVE ───────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .article-header-inner { padding: 1.5rem 1.25rem 1rem; }
+  .article-wrap         { padding: 1.5rem 1.25rem 3rem; }
+  
+  .article-title    { font-size: 28px; line-height: 1.15; }
+  .article-subtitle { font-size: 16px; margin-bottom: 1rem; }
+  .article-body h2  { font-size: 20px; margin-top: 1.75rem; }
+  .article-body p   { font-size: 16px; }
+  .article-meta-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+}

@@ -1,0 +1,114 @@
+/* =============================================================
+   main.css — Crispy Android
+   Contains: CSS custom properties, reset, base typography,
+             dark-mode token overrides, and the page routing system.
+   All other CSS files depend on the variables defined here.
+   ============================================================= */
+
+
+/* ── 1. RESET ─────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+
+/* ── 2. DESIGN TOKENS (light mode) ───────────────────────── */
+
+:root {
+  /* — colour palette — */
+  --purple-50:  #EEEDFE;
+  --purple-200: #AFA9EC;
+  --purple-500: #534AB7;
+  --purple-800: #3C3489;
+  --teal-50:    #E1F5EE;
+  --teal-700:   #0F6E56;
+  --coral-50:   #FAECE7;
+  --coral-700:  #993C1D;
+  --blue-50:    #E6F1FB;
+  --blue-700:   #185FA5;
+
+  /* — semantic surface tokens — */
+  --bg:             #FAFAFA;
+  --bg-card:        #FFFFFF;
+  --text-primary:   #1A1A1A;
+  --text-secondary: #5A5A5A;
+  --text-muted:     #9A9A9A;
+  --border:         rgba(0, 0, 0, 0.08);
+  --border-strong:  rgba(0, 0, 0, 0.14);
+  --accent:         #534AB7;
+  --accent-light:   #EEEDFE;
+
+  /* — shape — */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* — typography — */
+  --font-sans: 'DM Sans',  sans-serif;
+  --font-mono: 'DM Mono', monospace;
+
+  /* — motion — */
+  --transition: 0.15s ease;
+  --transition-slow: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --reveal-up: revealUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+
+/* ── 3. DARK MODE TOKEN OVERRIDES ─────────────────────────── */
+
+body.dark {
+  --bg:             #0F0E1A;
+  --bg-card:        #1A1828;
+  --text-primary:   #F0EFF8;
+  --text-secondary: #9B99B8;
+  --text-muted:     #5E5C7A;
+  --border:         rgba(255, 255, 255, 0.07);
+  --border-strong:  rgba(255, 255, 255, 0.12);
+  --accent:         #7B72E8;
+  --accent-light:   #1E1C3A;
+  --purple-50:      #1E1C3A;
+  --purple-200:     #3C3880;
+  --purple-800:     #C5C1F5;
+  --teal-50:        #0D2420;
+  --teal-700:       #4DB896;
+  --coral-50:       #2A1510;
+  --coral-700:      #E07B5A;
+  --blue-50:        #0D1E30;
+  --blue-700:       #6EB3E8;
+}
+
+
+/* ── 4. BASE / TYPOGRAPHY ─────────────────────────────────── */
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background:  var(--bg);
+  color:       var(--text-primary);
+  font-size:   17px;
+  line-height: 1.6;
+  min-height:  100vh;
+  transition:  background var(--transition), color var(--transition);
+}
+
+
+/* ── 5. PAGE ROUTING SYSTEM ───────────────────────────────── */
+
+/*
+  Pages start hidden and become visible when main.js adds .active.
+  opacity is transitioned separately so JS can fade between pages.
+*/
+.page {
+  display: none;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.page.active {
+  display: block;
+  opacity: 1;
+}

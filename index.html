@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crispy Android | Clean Code for Modern Android</title>
+  <meta name="description" content="Deep dives into Android design patterns, architecture, and Kotlin best practices for professional developers.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="main.css" />
+  <link rel="stylesheet" href="components.css" />
+  <link rel="stylesheet" href="home.css" />
+  <link rel="stylesheet" href="about.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="nav-logo" id="logo-link" data-page="home" aria-label="Go to home">
+      <div class="logo-icon">
+        <svg viewBox="2 3 20 18" fill="none" aria-hidden="true">
+          <rect x="4" y="9" width="16" height="10" rx="3" fill="white" opacity="0.9"/>
+          <circle cx="9" cy="7" r="1.5" fill="white"/>
+          <circle cx="15" cy="7" r="1.5" fill="white"/>
+          <line x1="7" y1="5" x2="9" y2="7" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="17" y1="5" x2="15" y2="7" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+          <rect x="7" y="13" width="3" height="3" rx="0.5" fill="#534AB7"/>
+          <rect x="14" y="13" width="3" height="3" rx="0.5" fill="#534AB7"/>
+        </svg>
+      </div>
+      <span class="logo-text">crispy<span>android</span></span>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" aria-label="Site navigation">
+        <a class="nav-link" data-page="home">Articles</a>
+        <a class="nav-link" data-page="about">About</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" style="display:none" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Page Containers (Populated by JS Modules) -->
+  <div id="page-home" class="page"></div>
+  <div id="page-about" class="page"></div>
+
+  <!-- Scripts -->
+  <script src="home.js"></script>
+  <script src="about.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
+

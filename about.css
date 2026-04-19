@@ -1,0 +1,164 @@
+/* =============================================================
+   about.css — Crispy Android
+   Contains: styles exclusive to the About page —
+             profile hero, stat boxes, and social link rows.
+   Depends on: main.css, components.css
+   ============================================================= */
+
+
+/* ── ABOUT HERO ───────────────────────────────────────────── */
+
+.about-hero {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 6rem 2rem 4rem;
+  animation: var(--reveal-up);
+}
+
+.about-avatar-img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  margin-bottom: 2rem;
+  background: var(--bg-card);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  transition: transform var(--transition-slow);
+}
+.about-avatar-img:hover { transform: scale(1.02); }
+
+.about-avatar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-hero h1 {
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+}
+
+.about-hero .lead {
+  font-size: 20px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 560px;
+  animation: var(--reveal-up);
+  animation-delay: 0.1s;
+}
+
+
+/* ── ABOUT MAIN CONTENT ───────────────────────────────────── */
+
+.about-main {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+}
+
+.about-section { margin-bottom: 2.5rem; }
+
+.about-section h2 {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.about-section p {
+  font-size: 17px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  max-width: 580px;
+}
+
+
+/* ── STAT BOXES ───────────────────────────────────────────── */
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+}
+
+.stat-box .stat-num {
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.stat-box .stat-label {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+
+/* ── SOCIAL LINKS ─────────────────────────────────────────── */
+
+.social-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 0.25rem;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--border-strong);
+  background: var(--bg-card);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: border-color var(--transition);
+}
+.social-link:hover { border-color: var(--accent); }
+
+.social-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.social-link-text  { font-size: 16px; font-weight: 500; }
+.social-link-sub   { font-size: 14px; color: var(--text-muted); }
+.social-link-arrow { margin-left: auto; color: var(--text-muted); font-size: 18px; }
+
+/* ── RESPONSIVE ───────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .about-hero { padding: 3rem 1.25rem 2rem; }
+  .about-avatar-img { width: 80px; height: 80px; }
+  .about-hero h1 { font-size: 30px; line-height: 1.15; }
+  .about-hero .lead { font-size: 17px; }
+  
+  .about-main { padding: 1.5rem 1.25rem 3rem; }
+  
+  .stat-row { flex-direction: column; gap: 1rem; }
+  .stat-box { padding: 1.5rem; text-align: center; }
+  .stat-num { font-size: 28px; }
+}
