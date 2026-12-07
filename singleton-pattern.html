@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Singleton Pattern in Kotlin — Crispy Android</title>
+  <meta name="description" content="Learn how to implement the Singleton pattern in Kotlin using the 'object' keyword. Explore thread-safety, lazy initialization, and why it's different from Dependency Injection." />
+  <meta name="author" content="Maryam Amr" />
+  <meta name="keywords" content="Kotlin, Singleton Pattern, Android Development, Design Patterns, Software Architecture" />
+
+  <!-- Open Graph / Facebook / LinkedIn -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="The Singleton Pattern in Kotlin — the one and only one" />
+  <meta property="og:description" content="Kotlin's 'object' keyword makes the Singleton pattern trivially easy—and deceptively powerful. Learn when to use it and when to avoid it." />
+  <meta property="og:image" content="singleton1.jpg" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Singleton Pattern in Kotlin" />
+  <meta name="twitter:description" content="Master the most common design pattern in Kotlin with this deep dive into the 'object' keyword." />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple-50:#EEEDFE; --purple-200:#AFA9EC; --purple-800:#3C3489;
+      --teal-50:#E1F5EE;   --teal-700:#0F6E56;
+      --coral-50:#FAECE7;  --coral-700:#993C1D;
+      --blue-50:#E6F1FB;   --blue-700:#185FA5;
+      --bg:#FAFAFA; --bg-card:#FFFFFF;
+      --text-primary:#1A1A1A; --text-secondary:#5A5A5A; --text-muted:#9A9A9A;
+      --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14);
+      --accent:#534AB7; --accent-light:#EEEDFE;
+      --radius-sm:6px; --radius-md:10px; --radius-lg:14px;
+      --font-sans:'DM Sans',sans-serif; --font-mono:'DM Mono',monospace;
+      --t:0.15s ease;
+    }
+    body.dark {
+      --bg:#0F0E1A; --bg-card:#1A1828;
+      --text-primary:#F0EFF8; --text-secondary:#9B99B8; --text-muted:#5E5C7A;
+      --border:rgba(255,255,255,0.07); --border-strong:rgba(255,255,255,0.12);
+      --accent:#7B72E8; --accent-light:#1E1C3A;
+      --purple-50:#1E1C3A; --purple-200:#3C3880; --purple-800:#C5C1F5;
+      --teal-50:#0D2420; --teal-700:#4DB896;
+      --coral-50:#2A1510; --coral-700:#E07B5A;
+      --blue-50:#0D1E30; --blue-700:#6EB3E8;
+    }
+
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--font-sans); background:var(--bg); color:var(--text-primary); font-size:17px; line-height:1.6; min-height:100vh; transition:background var(--t),color var(--t); }
+
+    .navbar { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 2rem; height:58px; background:rgba(250,250,250,0.9); backdrop-filter:blur(10px); border-bottom:0.5px solid var(--border); transition:background var(--t); }
+    body.dark .navbar { background:rgba(15,14,26,0.92); }
+    .nav-right { display:flex; align-items:center; gap:1rem; }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .logo-icon { width:32px; height:32px; background:var(--accent); border-radius:9px; display:flex; align-items:center; justify-content:center; }
+    .logo-icon svg { width:20px; height:20px; }
+    .logo-text { font-size:17px; font-weight:500; color:var(--text-primary); letter-spacing:-0.3px; }
+    .logo-text span { color:var(--accent); }
+    .nav-links { display:flex; gap:1.75rem; align-items:center; }
+    .nav-link { font-size:15px; color:var(--text-secondary); text-decoration:none; transition:color var(--t); }
+    .nav-link:hover { color:var(--text-primary); font-weight:500; }
+    .theme-toggle { width:34px; height:34px; border-radius:var(--radius-md); border:0.5px solid var(--border-strong); background:var(--bg-card); color:var(--text-secondary); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:border-color var(--t),color var(--t); }
+    .theme-toggle:hover { border-color:var(--accent); color:var(--accent); }
+
+    .hero-tag { display:inline-block; font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:1px; color:var(--accent); background:var(--accent-light); padding:3px 10px; border-radius:var(--radius-sm); margin-bottom:1.25rem; }
+    .tag { font-size:12px; padding:3px 9px; border-radius:var(--radius-sm); background:var(--bg); color:var(--text-secondary); border:0.5px solid var(--border-strong); }
+    .footer-bar { margin-top:1rem; padding-top:1.5rem; border-top:0.5px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .footer-bar p { font-size:15px; color:var(--text-muted); }
+    .footer-links { display:flex; gap:1.25rem; }
+    .footer-links a { font-size:14px; color:var(--text-muted); text-decoration:none; transition:color var(--t); }
+    .footer-links a:hover { color:var(--text-primary); }
+
+    .article-header { border-bottom:0.5px solid var(--border); }
+    .article-header-inner { padding:2.5rem 2rem 2rem; max-width:680px; margin:0 auto; }
+    .article-tag-row { margin-bottom:1rem; }
+    .article-title { font-size:38px; font-weight:500; line-height:1.2; letter-spacing:-0.6px; color:var(--text-primary); margin-bottom:0.85rem; }
+    .article-subtitle { font-size:18px; color:var(--text-secondary); line-height:1.7; margin-bottom:1.5rem; }
+    .article-meta-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-bottom:1.5rem; }
+    .article-author { display:flex; align-items:center; gap:10px; }
+    .article-meta-tags { display:flex; gap:8px; }
+    .article-avatar { width:34px; height:34px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:0.5px solid var(--border-strong); }
+    .article-avatar img { width:100%; height:100%; object-fit:cover; }
+    .article-author-name { font-size:16px; font-weight:500; color:var(--text-primary); }
+    .article-author-date { font-size:14px; color:var(--text-muted); font-family:var(--font-mono); }
+    .article-wrap { max-width:680px; margin:0 auto; padding:2.5rem 2rem 4rem; }
+
+    /* HERO */
+    .article-hero-image { max-width:520px; margin:0 auto 2.5rem; border-radius:var(--radius-lg); overflow:hidden; border:0.5px solid var(--border-strong); }
+    .hero-placeholder { width:100%; height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(135deg, var(--purple-50) 0%, var(--accent-light) 100%); }
+    .hero-label { font-size:12px; font-family:var(--font-mono); color:var(--accent); background:var(--bg-card); border:0.5px solid var(--border-strong); padding:4px 12px; border-radius:var(--radius-sm); }
+
+    /* DIAGRAM */
+    .diagram-wrap { margin:2rem 0; border-radius:var(--radius-lg); border:0.5px solid var(--border-strong); background:var(--bg-card); overflow:hidden; }
+    .diagram-wrap svg { display:block; width:100%; height:auto; }
+
+    /* ARTICLE BODY */
+    .article-body h2 { font-size:22px; font-weight:500; color:var(--text-primary); margin:2.25rem 0 0.85rem; letter-spacing:-0.3px; }
+    .article-body p { font-size:17px; color:var(--text-secondary); line-height:1.8; margin-bottom:1rem; }
+    .article-body strong { color:var(--text-primary); font-weight:500; }
+    .article-body em { font-style:italic; }
+    .article-body code { font-family:var(--font-mono); font-size:15px; background:var(--purple-50); color:var(--purple-800); padding:2px 6px; border-radius:4px; }
+
+    .code-block { position:relative; background:#1C1B2E; border-radius:var(--radius-lg); padding:1.4rem 1.5rem; margin:1.25rem 0 1.5rem; overflow-x:auto; }
+    body.dark .code-block { background:#0D0C1A; }
+    .code-block pre { font-family:var(--font-mono); font-size:15px; line-height:1.75; color:#C9C5F0; margin:0; white-space:pre; }
+    .copy-btn { position:absolute; top:12px; right:12px; padding:4px 8px; font-size:11px; font-family:var(--font-sans); color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.05); border:0.5px solid rgba(255,255,255,0.1); border-radius:4px; cursor:pointer; transition:all 0.15s; opacity:0; }
+    .code-block:hover .copy-btn { opacity:1; }
+    .copy-btn:hover { color:white; background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); }
+    .copy-btn.copied { color:#7DD6A8; border-color:#7DD6A8; }
+
+    /* TAGS */
+    .hero-tag { display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:white; background:var(--accent); padding:4px 12px; border-radius:var(--radius-sm); margin-bottom:1.25rem; }
+
+    .c-keyword { color:#8B80E8; }
+    .c-type    { color:#63C5DA; }
+    .c-fn      { color:#7DD6A8; }
+    .c-string  { color:#F0A070; }
+    .c-comment { color:#6B6888; font-style:italic; }
+
+    .callout { border-radius:var(--radius-lg); padding:1.1rem 1.25rem; margin:1rem 0; font-size:16px; line-height:1.7; }
+    .callout strong { display:block; margin-bottom:6px; font-weight:500; }
+    .callout ul { padding-left:1.2rem; }
+    .callout li { margin-bottom:4px; }
+    .callout-purple { background:var(--purple-50); color:var(--purple-800); }
+    .callout-coral  { background:var(--coral-50);  color:var(--coral-700); }
+
+    .concept-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:1.25rem 0 1.5rem; }
+    .concept-card { border:0.5px solid var(--border-strong); border-radius:var(--radius-lg); padding:1rem; background:var(--bg-card); }
+    .concept-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; margin-bottom:8px; }
+    .concept-label { font-size:16px; font-weight:500; color:var(--text-primary); margin-bottom:4px; }
+    .concept-desc { font-size:14px; color:var(--text-secondary); line-height:1.55; }
+    .concept-desc code { font-size:12px; }
+
+    /* NEXT UP CARD */
+    .next-up { margin-top:4rem; padding:2rem; border-radius:var(--radius-lg); background:var(--bg-card); border:1px solid var(--accent); display:flex; flex-direction:column; gap:1rem; position:relative; overflow:hidden; }
+    .next-up::before { content:"NEXT UP"; position:absolute; top:0; right:0; background:var(--accent); color:white; font-size:10px; font-weight:700; padding:4px 12px; border-bottom-left-radius:var(--radius-lg); letter-spacing:1px; }
+    .next-up h4 { font-size:14px; color:var(--accent); font-weight:700; margin:0; }
+    .next-up h3 { font-size:24px; color:var(--text-primary); margin:0; line-height:1.2; }
+    .next-up-link { text-decoration:none; display:flex; flex-direction:column; gap:8px; }
+    .next-up-link:hover h3 { text-decoration:underline; }
+
+    .github-link { margin:2rem 0 1.5rem; padding:1rem 1.25rem; background:var(--purple-50); border-radius:var(--radius-lg); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .github-link a { font-size:15px; font-weight:500; color:var(--accent); text-decoration:none; display:flex; align-items:center; gap:6px; }
+
+    .article-footer-divider { height:0.5px; background:var(--border); margin:2.5rem 0 1.5rem; }
+    .article-closing { font-size:17px; color:var(--text-secondary); line-height:1.8; font-style:italic; }
+
+    @media(max-width:560px) {
+      .navbar { padding:0 1rem; }
+      .nav-links { display:none; }
+      .article-title { font-size:28px; }
+      .article-meta-row { flex-direction:column; align-items:flex-start; }
+      .concept-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html" aria-label="Go to home">
+      <div class="logo-icon">
+        <svg viewBox="2 3 20 18" fill="none" aria-hidden="true">
+          <rect x="4" y="9" width="16" height="10" rx="3" fill="white" opacity="0.9"/>
+          <circle cx="9" cy="7" r="1.5" fill="white"/>
+          <circle cx="15" cy="7" r="1.5" fill="white"/>
+          <line x1="7" y1="5" x2="9" y2="7" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="17" y1="5" x2="15" y2="7" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+          <rect x="7" y="13" width="3" height="3" rx="0.5" fill="#534AB7"/>
+          <rect x="14" y="13" width="3" height="3" rx="0.5" fill="#534AB7"/>
+        </svg>
+      </div>
+      <span class="logo-text">crispy<span>android</span></span>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" aria-label="Site navigation">
+        <a class="nav-link" href="index.html">Articles</a>
+        <a class="nav-link" href="index.html#about">About</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" style="display:none" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <article>
+    <header class="article-header">
+      <div class="article-header-inner">
+        <div class="article-tag-row">
+          <span class="hero-tag">Design Patterns</span>
+        </div>
+        <h1 class="article-title">The Singleton Pattern in Kotlin — the one and only one</h1>
+        <p class="article-subtitle">When exactly one object needs to coordinate everything, Kotlin's <code>object</code> keyword makes the Singleton pattern trivially easy — and deceptively powerful.</p>
+        <div class="article-meta-row">
+          <div class="article-author">
+            <div class="article-avatar" aria-hidden="true">
+              <img src="author.jpeg" alt="Maryam Amr">
+            </div>
+            <div>
+              <div class="article-author-name">Maryam Amr</div>
+              <div class="article-author-date">April 2026 · 6 min read</div>
+            </div>
+          </div>
+          <div class="article-meta-tags">
+            <span class="tag">Kotlin</span>
+            <span class="tag">Design Patterns</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-wrap">
+
+      <!-- Hero Image -->
+      <div class="article-hero-image">
+        <img src="singleton1.jpg" alt="A central glowing core representing the Singleton Pattern" style="width:100%; display:block;">
+
+      </div>
+
+      <div class="article-body">
+
+        <h2>The scenario</h2>
+        <p>Imagine modeling a country's executive branch in code. There is exactly <strong>one</strong> President at any given time. Multiple parts of the system — the Secretary, a Spokesperson, an Advisor — all need to interact with that same President. If each of them created their own <code>President</code> instance, you'd have chaos: three different objects signing bills, giving speeches, and authorizing actions independently.</p>
+        <p>That's the exact problem the <strong>Singleton pattern</strong> was designed to prevent.</p>
+
+        <h2>What is the Singleton pattern?</h2>
+        <p>The Singleton pattern ensures a class has <em>only one instance</em> and provides a global access point to it. It's one of the simplest creational design patterns — but it requires careful implementation in most languages. In Kotlin, however, it's a first-class feature.</p>
+
+        <div class="concept-grid">
+          <div class="concept-card">
+            <div class="concept-icon" style="background:var(--purple-50);color:var(--purple-800)">1</div>
+            <div class="concept-label">Single instance</div>
+            <div class="concept-desc">The runtime guarantees only one object ever exists, no matter how many classes reference it.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon" style="background:var(--teal-50);color:var(--teal-700)">G</div>
+            <div class="concept-label">Global access</div>
+            <div class="concept-desc">Any part of your code can reach the singleton directly — no need to pass it around as a dependency.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon" style="background:var(--coral-50);color:var(--coral-700)">L</div>
+            <div class="concept-label">Lazy init</div>
+            <div class="concept-desc">In Kotlin, <code>object</code> is initialized the first time it's accessed — not at app startup.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon" style="background:var(--blue-50);color:var(--blue-700)">T</div>
+            <div class="concept-label">Thread-safe</div>
+            <div class="concept-desc">Kotlin's <code>object</code> uses JVM class loading guarantees — initialization is inherently thread-safe.</div>
+          </div>
+        </div>        <h2>The classic implementation</h2>
+        <p>To appreciate how Kotlin handles this, we first need to look at how it's traditionally done. In most languages, a Singleton requires three things: a <strong>private constructor</strong> to prevent external instantiation, a <strong>static field</strong> to hold the instance, and a <strong>static method</strong> to provide global access.</p>
+
+        <div class="code-block"><pre><span class="c-comment">// The manual way in Kotlin (Companion Object)</span>
+<span class="c-keyword">class</span> <span class="c-type">President</span> <span class="c-keyword">private constructor</span>() {
+    <span class="c-keyword">companion object</span> {
+        <span class="c-keyword">@Volatile</span>
+        <span class="c-keyword">private var</span> instance: <span class="c-type">President</span>? = <span class="c-keyword">null</span>
+
+        <span class="c-keyword">fun</span> <span class="c-fn">getInstance</span>(): <span class="c-type">President</span> {
+            <span class="c-keyword">return</span> instance ?: <span class="c-fn">synchronized</span>(<span class="c-keyword">this</span>) {
+                instance ?: <span class="c-type">President</span>().<span class="c-fn">also</span> { instance = it }
+            }
+        }
+    }
+}</pre></div>
+
+        <p>Even in Kotlin, doing it manually requires a <code>companion object</code>, a nullable instance, and complex <strong>double-checked locking</strong> to ensure thread safety. It’s fragile and easy to get wrong.</p>
+
+        <h2>Kotlin makes it trivial</h2>
+        <p>In Kotlin, all that boilerplate (the private constructor, the static instance, and the thread-safe logic) disappears. The entire pattern collapses to a single keyword: <code>object</code>.</p>
+
+        <div class="code-block"><pre><span class="c-comment">// President.kt</span>
+<span class="c-keyword">package</span> singleton
+
+<span class="c-keyword">object</span> <span class="c-type">President</span> {
+    <span class="c-keyword">private var</span> signatureCount = <span class="c-string">0</span>
+    <span class="c-keyword">private val</span> name = <span class="c-string">"Maryam"</span>
+
+    <span class="c-keyword">fun</span> <span class="c-fn">giveSpeech</span>() {
+        <span class="c-fn">println</span>(<span class="c-string">"President ($name): \"The state of our union is strong.\""</span>)
+    }
+
+    <span class="c-keyword">fun</span> <span class="c-fn">signBill</span>(bill: <span class="c-type">String</span>) {
+        signatureCount++
+        <span class="c-fn">println</span>(<span class="c-string">"President ($name): Signed '$bill' (Signature #$signatureCount)"</span>)
+    }
+
+    <span class="c-keyword">fun</span> <span class="c-fn">authorizeAction</span>(action: <span class="c-type">String</span>) {
+        <span class="c-fn">println</span>(<span class="c-string">"President ($name): Authorized action: $action"</span>)
+    }
+}</pre></div>
+
+        <p>That's the entire Singleton. No boilerplate. No factory method. Kotlin's <code>object</code> declaration handles instance creation, storage, and thread-safety automatically through the JVM class loader.</p>
+
+        <!-- SINGLETON STRUCTURE DIAGRAM -->
+        <div class="diagram-wrap">
+          <svg width="100%" viewBox="0 0 680 400" role="img" xmlns="http://www.w3.org/2000/svg">
+            <title>Singleton pattern structure</title>
+            <desc>Secretary, Spokesperson, and Advisor all reference the single President object via dashed arrows</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+
+            <!-- PRESIDENT (centre) x=250..510, y=80..280 -->
+            <rect x="250" y="80"  width="260" height="200" rx="8" fill="#EEEDFE" stroke="#7F77DD" stroke-width="0.5"/>
+            <rect x="250" y="80"  width="260" height="48"  rx="8" fill="#534AB7"/>
+            <rect x="250" y="108" width="260" height="20"  fill="#534AB7"/>
+            <text x="380" y="100" text-anchor="middle" font-size="11" fill="white" opacity="0.75" font-style="italic" font-family="'DM Mono',monospace">«object»</text>
+            <text x="380" y="120" text-anchor="middle" font-size="14" font-weight="500" fill="white" font-family="'DM Mono',monospace">President</text>
+            <line x1="250" y1="128" x2="510" y2="128" stroke="#AFA9EC" stroke-width="0.5"/>
+            <text x="264" y="148" font-size="12" fill="#3C3489" font-family="'DM Mono',monospace">- name : String</text>
+            <text x="264" y="166" font-size="12" fill="#3C3489" font-family="'DM Mono',monospace">- signatureCount : Int</text>
+            <line x1="250" y1="178" x2="510" y2="178" stroke="#AFA9EC" stroke-width="0.5"/>
+            <text x="264" y="198" font-size="12" fill="#3C3489" font-family="'DM Mono',monospace">+ giveSpeech()</text>
+            <text x="264" y="216" font-size="12" fill="#3C3489" font-family="'DM Mono',monospace">+ signBill(bill: String)</text>
+            <text x="264" y="234" font-size="12" fill="#3C3489" font-family="'DM Mono',monospace">+ authorizeAction(action: String)</text>
+            <text x="264" y="258" font-size="11" fill="#7F77DD" font-style="italic" font-family="'DM Mono',monospace">init guaranteed by JVM</text>
+
+            <!-- SECRETARY x=20..190, y=40..110 -->
+            <rect x="20" y="40"  width="170" height="70" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+            <text x="105" y="66" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A" font-family="'DM Sans',sans-serif">Secretary</text>
+            <line x1="20" y1="76" x2="190" y2="76" stroke="#D3D1C7" stroke-width="0.5"/>
+            <text x="34" y="97" font-size="12" fill="#5F5E5A" font-family="'DM Mono',monospace">+ requestSignature()</text>
+
+            <!-- SPOKESPERSON x=20..190, y=160..230 -->
+            <rect x="20" y="160" width="170" height="70" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+            <text x="105" y="186" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A" font-family="'DM Sans',sans-serif">Spokesperson</text>
+            <line x1="20" y1="196" x2="190" y2="196" stroke="#D3D1C7" stroke-width="0.5"/>
+            <text x="34" y="217" font-size="12" fill="#5F5E5A" font-family="'DM Mono',monospace">+ announceSpeech()</text>
+
+            <!-- ADVISOR x=20..190, y=280..350 -->
+            <rect x="20" y="280" width="170" height="70" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+            <text x="105" y="306" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A" font-family="'DM Sans',sans-serif">Advisor</text>
+            <line x1="20" y1="316" x2="190" y2="316" stroke="#D3D1C7" stroke-width="0.5"/>
+            <text x="34" y="337" font-size="12" fill="#5F5E5A" font-family="'DM Mono',monospace">+ suggestAction()</text>
+
+            <!-- ARROWS: L-routed, no box crossings -->
+            <!-- Secretary right=190, mid-y=75 → bend x=230 → President left y=130 -->
+            <path d="M190 75 L230 75 L230 130 L250 130" fill="none" stroke="#7F77DD" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arrow)" opacity="0.8"/>
+            <!-- Spokesperson right=190, mid-y=195 → President left y=195 -->
+            <path d="M190 195 L250 195" fill="none" stroke="#7F77DD" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arrow)" opacity="0.8"/>
+            <!-- Advisor right=190, mid-y=315 → bend x=230 → President left y=255 -->
+            <path d="M190 315 L230 315 L230 255 L250 255" fill="none" stroke="#7F77DD" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arrow)" opacity="0.8"/>
+
+            <!-- JVM BADGE x=530..662, y=140..230 -->
+            <rect x="530" y="140" width="132" height="90" rx="8" fill="#E1F5EE" stroke="#1D9E75" stroke-width="0.5"/>
+            <text x="596" y="168" text-anchor="middle" font-size="14" font-weight="500" fill="#085041" font-family="'DM Sans',sans-serif">1 instance</text>
+            <text x="596" y="188" text-anchor="middle" font-size="12" fill="#0F6E56" font-family="'DM Sans',sans-serif">JVM-guaranteed</text>
+            <text x="596" y="204" text-anchor="middle" font-size="12" fill="#0F6E56" font-family="'DM Sans',sans-serif">thread-safe</text>
+            <text x="596" y="220" text-anchor="middle" font-size="12" fill="#0F6E56" font-family="'DM Sans',sans-serif">lazy init</text>
+            <line x1="530" y1="185" x2="510" y2="185" stroke="#1D9E75" stroke-width="0.5" stroke-dasharray="4 3" opacity="0.7"/>
+
+            <!-- CAPTION -->
+            <text x="340" y="382" text-anchor="middle" font-size="11" fill="#9A9A9A" font-family="'DM Sans',sans-serif">All callers reference the exact same President — no new instances, ever</text>
+          </svg>
+        </div>
+
+        <h2>The callers</h2>
+        <p>Three separate classes — <code>Secretary</code>, <code>Spokesperson</code>, and <code>Advisor</code> — all interact with <code>President</code>. None of them instantiate it; they simply reference it by name.</p>
+
+        <div class="code-block"><pre><span class="c-comment">// Secretary.kt</span>
+<span class="c-keyword">class</span> <span class="c-type">Secretary</span> {
+    <span class="c-keyword">fun</span> <span class="c-fn">requestSignature</span>(document: <span class="c-type">String</span>) {
+        <span class="c-fn">println</span>(<span class="c-string">"Secretary: Bringing '$document' to President Maryam..."</span>)
+        <span class="c-type">President</span>.<span class="c-fn">signBill</span>(document)
+    }
+}
+
+<span class="c-comment">// Spokesperson.kt</span>
+<span class="c-keyword">class</span> <span class="c-type">Spokesperson</span> {
+    <span class="c-keyword">fun</span> <span class="c-fn">announceSpeech</span>() {
+        <span class="c-fn">println</span>(<span class="c-string">"Spokesperson: Preparing the press for President Maryam..."</span>)
+        <span class="c-type">President</span>.<span class="c-fn">giveSpeech</span>()
+    }
+}
+
+<span class="c-comment">// Advisor.kt</span>
+<span class="c-keyword">class</span> <span class="c-type">Advisor</span> {
+    <span class="c-keyword">fun</span> <span class="c-fn">suggestAction</span>(action: <span class="c-type">String</span>) {
+        <span class="c-fn">println</span>(<span class="c-string">"Advisor: Presenting options to President Maryam for: $action"</span>)
+        <span class="c-type">President</span>.<span class="c-fn">authorizeAction</span>(action)
+    }
+}</pre></div>
+
+        <p>Because <code>President</code> is an <code>object</code>, all three interact with the <em>exact same instance</em>. When the Secretary gets the third bill signed, <code>signatureCount</code> really is 3 — not reset by some other reference.</p>
+
+        <h2>When should you use the Singleton pattern?</h2>
+
+        <div class="callout callout-purple">
+          <strong>Good use cases:</strong>
+          <ul>
+            <li>A shared resource that is expensive to create — database connections, HTTP clients, analytics trackers</li>
+            <li>A coordinator that must have a consistent view of state — a session manager, a feature-flag store</li>
+            <li>Configuration objects loaded once at startup</li>
+            <li>Android's <code>Application</code> class itself is effectively a Singleton</li>
+          </ul>
+        </div>
+
+        <div class="callout callout-coral">
+          <strong>Be careful when:</strong>
+          <ul>
+            <li><strong>Testing becomes a nightmare:</strong> Because singletons persist across your entire test suite, state from "Test A" can leak into "Test B", causing random failures.</li>
+            <li>Your singleton holds mutable state that is hard to reset between tests</li>
+            <li>You have multiple modules that each need their own isolated "single" instance</li>
+            <li>The global access point creates hidden dependencies that make the codebase hard to follow</li>
+          </ul>
+        </div>
+
+        <div class="callout callout-purple" style="border-left: 4px solid var(--accent);">
+          <strong>💡 Pro-Tip: Testing Singletons</strong>
+          <p>If you must use a mutable Singleton, add a <code>@VisibleForTesting</code> reset function. This allows your unit tests to clear the state before every run, ensuring a "clean slate" for your assertions.</p>
+          <div class="code-block" style="margin-top:10px;"><pre><span class="c-keyword">@VisibleForTesting</span>
+<span class="c-keyword">fun</span> <span class="c-fn">resetForTests</span>() {
+    signatureCount = <span class="c-string">0</span>
+}</pre></div>
+        </div>
+
+
+        <h2>Singletons in the wild</h2>
+        <p>You’ve likely been using the Singleton pattern without even realizing it. Here are a few places where Android and popular libraries use it to coordinate global resources:</p>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <div class="concept-label">System Services</div>
+            <div class="concept-desc">Things like <code>ConnectivityManager</code> or <code>NotificationManager</code> are system-level singletons accessed via <code>getSystemService()</code>.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-label">Retrofit & OkHttp</div>
+            <div class="concept-desc">In professional apps, you typically create one <code>Retrofit</code> instance to share thread pools and connection caches across all API calls.</div>
+          </div>
+        </div>
+
+        <div class="github-link">
+          <div>
+            <div style="font-size:15px;font-weight:500">Full source code</div>
+            <div style="font-size:14px;color:var(--text-muted)">All design pattern examples in one repo</div>
+          </div>
+          <a href="https://github.com/maryam2070/Design-Patterns" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            View on GitHub ↗
+          </a>
+        </div>
+
+        <div class="article-footer-divider"></div>
+        <p class="article-closing">Kotlin's <code>object</code> keyword makes the Singleton pattern effortless — but remember that "simple" doesn't mean "unconditional." Use it for shared, carefully-coordinated resources that genuinely need to be singular and universally accessible across your app. Now you know exactly how to model them with elegance.</p>
+
+      </div><!-- /.article-body -->
+
+      <footer class="footer-bar">
+        <p>© 2026 crispy android</p>
+        <nav class="footer-links">
+          <a href="https://www.linkedin.com/in/maryam-amr-943a10201/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://github.com/maryam2070" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#">RSS</a>
+        </nav>
+      </footer>
+
+
+    </div><!-- /.article-wrap -->
+  </article>
+
+  <script>
+  (function () {
+    const toggle = document.getElementById('themeToggle');
+    const sun    = document.getElementById('iconSun');
+    const moon   = document.getElementById('iconMoon');
+    function setTheme(dark) {
+      document.body.classList.toggle('dark', dark);
+      sun.style.display  = dark ? 'block' : 'none';
+      moon.style.display = dark ? 'none'  : 'block';
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
+    const saved = localStorage.getItem('theme');
+    setTheme(saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    toggle.addEventListener('click', () => setTheme(!document.body.classList.contains('dark')));
+
+    // Copy buttons logic
+    document.querySelectorAll('.code-block').forEach(block => {
+      const button = document.createElement('button');
+      button.className = 'copy-btn';
+      button.innerText = 'Copy';
+      block.appendChild(button);
+
+      button.addEventListener('click', () => {
+        const code = block.querySelector('pre').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          button.innerText = 'Copied!';
+          button.classList.add('copied');
+          setTimeout(() => {
+            button.innerText = 'Copy';
+            button.classList.remove('copied');
+          }, 2000);
+        });
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
